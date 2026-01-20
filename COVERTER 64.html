@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conversor Base64 | </title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --araujo-blue: #0057A3;
+      --araujo-blue-dark: #003f78;
+      --araujo-gray: #f2f4f7;
+      --araujo-text: #2e2e2e;
+    }
+
+    body {
+      background: linear-gradient(135deg, #ffffff, var(--araujo-gray));
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app-container {
+      max-width: 800px;
+      width: 100%;
+      background: #fff;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .app-header h2 {
+      color: var(--araujo-blue);
+      font-weight: 700;
+    }
+
+    .textinput {
+      height: 220px;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      border-radius: 10px;
+      border: 1px solid #dcdcdc;
+      padding: 15px;
+      resize: vertical;
+    }
+
+    .textinput:focus {
+      border-color: var(--araujo-blue);
+      box-shadow: 0 0 0 0.15rem rgba(0, 87, 163, 0.25);
+    }
+
+    .btn-araujo {
+      background-color: var(--araujo-blue);
+      border: none;
+      padding: 14px;
+      font-weight: 600;
+      border-radius: 10px;
+      color: #fff;
+      transition: background-color 0.2s ease-in-out;
+    }
+
+    .btn-araujo:hover {
+      background-color: var(--araujo-blue-dark);
+    }
+
+    .download-btn {
+      background-color: var(--araujo-blue);
+      border: none;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      display: inline-block;
+      margin-top: 20px;
+      transition: background-color 0.2s ease-in-out;
+    }
+
+    .download-btn:hover {
+      background-color: var(--araujo-blue-dark);
+    }
+
+    footer {
+      margin-top: 30px;
+      text-align: center;
+      font-size: 12px;
+      color: #777;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app-container">
+    <header class="app-header text-center mb-4">
+      <h2>Conversor Base64 QA</h2>
+      <p class="text-muted">Geração de PDFs de etiquetas e QR Codes</p>
+    </header>
+
+    <textarea class="form-control textinput" placeholder="Cole aqui o código Base64 da etiqueta ou QR Code..."></textarea>
+
+    <button type="button" class="btn btn-araujo w-100 mt-4" onclick="Base64_To_PDF()">
+      Gerar PDF
+    </button>
+
+    <div id="base64_file" class="text-center"></div>
+
+    <footer>
+      • Ferramenta interna time QA - by: Cleverton
+    </footer>
+  </main>
+
+  <script>
+    function Base64_To_PDF() {
+      const output = document.getElementById("base64_file");
+      output.innerHTML = "";
+
+      let input = document.querySelector("textarea.textinput").value.trim();
+
+      input = input.replace(/^"+|"+$/g, '').replace(/\\/g, '')
+                   .replace(/u002B/g, '+')
+                   .replace(/^data:application\/pdf;base64,/, '');
+
+      if (input.length < 10) {
+        output.innerHTML = "<p class='text-danger mt-3'>Código inválido ou vazio.</p>";
+        return;
+      }
+
+      try {
+        const byteCharacters = atob(input);
+        const byteArray = Uint8Array.from(byteCharacters, c => c.charCodeAt(0));
+        const blob = new Blob([byteArray], { type: "application/pdf" });
+        const objectURL = URL.createObjectURL(blob);
+
+        const downloadLink = document.createElement("a");
+        downloadLink.href = objectURL;
+        downloadLink.className = "download-btn";
+        downloadLink.download = `documento_logistico_${Date.now()}.pdf`;
+        downloadLink.textContent = "⬇️ Baixar PDF";
+
+        output.appendChild(downloadLink);
+      } catch (e) {
+        output.innerHTML = "<p class='text-danger mt-3'>Erro ao converter o Base64.</p>";
+      }
+    }
+  </script>
+</body>
+</html>
